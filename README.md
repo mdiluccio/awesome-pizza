@@ -38,3 +38,6 @@ docker compose up -d
 
 # Verifica che i container siano attivi e healthy
 docker ps
+### 1. Avvio dell'applicazione
+./mvnw spring-boot:run "-Dspring-boot.run.arguments=--spring.profiles.active=default"
+
