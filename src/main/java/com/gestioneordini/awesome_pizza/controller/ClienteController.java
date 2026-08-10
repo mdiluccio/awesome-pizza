@@ -1,6 +1,6 @@
 package com.gestioneordini.awesome_pizza.controller;
 
-import com.gestioneordini.awesome_pizza.service.ClienteServiceImpl;
+import com.gestioneordini.awesome_pizza.service.ClienteService;
 import com.gestioneordini.awesome_pizza.service.dto.ClienteDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,10 +14,10 @@ import java.util.List;
 @RequestMapping("/api/v1/awesome-pizza")
 public class ClienteController {
 
-    private final ClienteServiceImpl clienteService;
+    private final ClienteService clienteService;
 
     @Autowired
-    public ClienteController(ClienteServiceImpl clienteService) {
+    public ClienteController(ClienteService clienteService) {
         this.clienteService = clienteService;
     }
 

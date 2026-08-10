@@ -1,7 +1,6 @@
 package com.gestioneordini.awesome_pizza.service.dto;
 
 import com.gestioneordini.awesome_pizza.entities.Ordine;
-import com.gestioneordini.awesome_pizza.entities.Pagamento;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

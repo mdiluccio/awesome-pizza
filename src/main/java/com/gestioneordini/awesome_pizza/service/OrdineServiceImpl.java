@@ -1,15 +1,18 @@
 package com.gestioneordini.awesome_pizza.service;
 
 import com.gestioneordini.awesome_pizza.entities.*;
-import com.gestioneordini.awesome_pizza.repository.*;
+import com.gestioneordini.awesome_pizza.repository.ClientiRepository;
+import com.gestioneordini.awesome_pizza.repository.jpa.*;
 import com.gestioneordini.awesome_pizza.service.dto.DettaglioOrdineDTO;
 import com.gestioneordini.awesome_pizza.service.dto.IngredienteExtraDTO;
 import com.gestioneordini.awesome_pizza.service.dto.OrdineDTO;
+//import com.gestioneordini.awesome_pizza.service.mapper.ArchivioOrdiniMapper;
 import com.gestioneordini.awesome_pizza.service.mapper.OrdineMapper;
 import com.gestioneordini.awesome_pizza.service.mapper.PagamentoMapper;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -25,35 +28,51 @@ public class OrdineServiceImpl implements OrdineService {
     private final OrdinePizzaRepository ordinePizzaRepository;
     private  final IngredienteExtraRepository ingredienteExtraRepository;
     private final  PagamentoRepository pagamentoRepository;
+   // private final OrdineArchivioRepository archivioOrdiniRepository;
     private final OrdineMapper ordineMapper;
     private final PagamentoMapper pagamentoMapper;
 
+    private final int codiceOrdineLength;
+
+    //private final ArchivioOrdiniMapper archivioOrdiniMapper;
+
 
     @Autowired
-    public OrdineServiceImpl(OrdiniRepository ordiniRepository, ClientiRepository clientiRepository, PizzaRepository pizzaRepository,
-                             OrdinePizzaRepository ordinePizzaRepository,
-                             IngredienteExtraRepository ingredienteExtraRepository, PagamentoRepository pagamentoRepository, OrdineMapper ordineMapper, PagamentoMapper pagamentoMapper) {
+    public OrdineServiceImpl(
+            OrdiniRepository ordiniRepository,
+            ClientiRepository clientiRepository,
+            PizzaRepository pizzaRepository,
+            OrdinePizzaRepository ordinePizzaRepository,
+            IngredienteExtraRepository ingredienteExtraRepository,
+            PagamentoRepository pagamentoRepository,
+            //OrdineArchivioRepository archivioOrdiniRepository,
+            OrdineMapper ordineMapper,
+            PagamentoMapper pagamentoMapper,
+            @Value("${awesome-pizza.codice-ordine.length:10}") int codiceOrdineLength
+    ) {
         this.ordiniRepository = ordiniRepository;
         this.clientiRepository = clientiRepository;
         this.pizzaRepository = pizzaRepository;
         this.ordinePizzaRepository = ordinePizzaRepository;
         this.ingredienteExtraRepository = ingredienteExtraRepository;
         this.pagamentoRepository = pagamentoRepository;
+        //this.archivioOrdiniRepository = archivioOrdiniRepository;
         this.ordineMapper = ordineMapper;
         this.pagamentoMapper = pagamentoMapper;
+        this.codiceOrdineLength = codiceOrdineLength;
+        //this.archivioOrdiniMapper = archivioOrdiniMapper;
     }
 
-    public static String generaCodice (){
+    public String generaCodice (){
         Random random = new Random();
         final String CARATTERI = "ABCDEFGHILMNOPQRSTYKZJWUXV";
         final String NUMERI = "0123456789";
-        final int LENGTH =10;
-        StringBuilder codice = new StringBuilder(LENGTH);
-        for(int i =0; i<LENGTH/2; i++){
+        StringBuilder codice = new StringBuilder(codiceOrdineLength);
+        for(int i =0; i<codiceOrdineLength/2; i++){
             int index = random.nextInt(CARATTERI.length());
             codice.append(CARATTERI.charAt(index));
         }
-        for(int i =0; i<LENGTH/2; i++){
+        for(int i =0; i<codiceOrdineLength/2; i++){
             codice.append(random.nextInt(NUMERI.length()));
         }
         return codice.toString();
@@ -357,8 +376,6 @@ public class OrdineServiceImpl implements OrdineService {
         return totale;
     }
 
-
-
     @Override
     @Transactional
     public OrdineDTO prendiInCaricoOrdine(String codiceOrdine) {
@@ -368,6 +385,12 @@ public class OrdineServiceImpl implements OrdineService {
         }
         //prendi il primo della lista
         Ordine ordineInCarico =  ordiniDaEvadere.get(0);
+        Pagamento pagamentoOrdine = ordineInCarico.getPagamento();
+        if (pagamentoOrdine != null ){
+            String metodoPagamento = pagamentoOrdine.getMetodo();
+            if(!metodoPagamento.equals("contanti")  &&  pagamentoOrdine.getStatoPagamento() != Pagamento.StatoPagamento.PAGATO)
+                throw new IllegalStateException("Il pagamento non è ancora stato effettuato");
+        }
         ordineInCarico.setStatoOrdine(Ordine.StatoOrdine.IN_PREPARAZIONE);
         ordiniRepository.save(ordineInCarico);
 
@@ -437,13 +460,31 @@ public class OrdineServiceImpl implements OrdineService {
         return ordineMapper.entityToDTOList(ordiniInCoda);
     }
 
-    @Override
+    /*@Override
+    @Transactional
+    public void archivioOrdini() {
+        LocalDateTime unaSettimanaFa = LocalDateTime.now().minusDays(7);
+        List<Ordine> ordiniDaArchiviare = ordiniRepository.findByDataOrdineBefore(unaSettimanaFa);
+
+        if(ordiniDaArchiviare.isEmpty()){
+            throw new EntityNotFoundException("nessun ordine da archiviare");
+        }
+
+        List<OrdineDTO> ordiniDaArchiviareDTO = ordineMapper.entityToDTOList(ordiniDaArchiviare);
+        List<OrdineArchivio> ordiniArchivio = ordiniDaArchiviareDTO.stream()
+                .map(ordineMapper::dtoToArchivio)
+                .collect(Collectors.toList());
+        archivioOrdiniRepository.saveAll(ordiniArchivio);
+        ordiniRepository.deleteByDataOrdineBefore(unaSettimanaFa);
+    }*/
+
+    /*@Override
     public void setPagamentoEntity( Pagamento pagamentoEntity, Ordine ordineEntity, String metodoPagamento) {
         pagamentoEntity.setId(ordineEntity.getId());
         pagamentoEntity.setMetodo(metodoPagamento);
         pagamentoEntity.setImporto(ordineEntity.getTotale());
         pagamentoEntity.setData(LocalDateTime.now());
-    }
+    }*/
 
 
 

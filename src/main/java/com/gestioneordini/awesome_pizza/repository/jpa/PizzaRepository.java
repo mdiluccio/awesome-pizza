@@ -1,4 +1,4 @@
-package com.gestioneordini.awesome_pizza.repository;
+package com.gestioneordini.awesome_pizza.repository.jpa;
 
 import com.gestioneordini.awesome_pizza.entities.Pizza;
 import org.springframework.data.jpa.repository.JpaRepository;

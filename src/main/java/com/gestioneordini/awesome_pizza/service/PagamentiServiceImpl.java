@@ -1,15 +1,12 @@
 package com.gestioneordini.awesome_pizza.service;
 
 import com.gestioneordini.awesome_pizza.entities.Pagamento;
-import com.gestioneordini.awesome_pizza.repository.OrdiniRepository;
-import com.gestioneordini.awesome_pizza.repository.PagamentoRepository;
+import com.gestioneordini.awesome_pizza.repository.jpa.PagamentoRepository;
 import com.gestioneordini.awesome_pizza.service.pagamenti.PaymentStrategy;
 import com.gestioneordini.awesome_pizza.service.pagamenti.PaymentStrategyFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Map;
 
 @Service
 public class PagamentiServiceImpl implements PagamentiService{
@@ -27,7 +24,6 @@ public class PagamentiServiceImpl implements PagamentiService{
 
     @Override
     @Transactional // per aggiornare lo stato di un pagamento già esistente senza rifare il save.
-
     // Esiste gia quando ho creato l'ordine:
     public String pagamentoOrdine(Integer pagamentoId) {
         Pagamento pagamentoDaEffettuare = pagamentoRepository.findById(pagamentoId)

@@ -10,6 +10,6 @@ public interface ClienteService {
 
     List<ClienteDTO> getClienti();
     ClienteDTO getClienteByNome(String name);
-
+    ClienteDTO getClienteByNomeAndCode(String name, String codiceOrdine);
     ClienteDTO getClienteById(Integer Id);
 }

@@ -1,9 +1,6 @@
 package com.gestioneordini.awesome_pizza.service.mapper;
 
-import com.gestioneordini.awesome_pizza.entities.Cliente;
 import com.gestioneordini.awesome_pizza.entities.Pizza;
-import com.gestioneordini.awesome_pizza.repository.PizzaRepository;
-import com.gestioneordini.awesome_pizza.service.dto.ClienteDTO;
 import com.gestioneordini.awesome_pizza.service.dto.PizzaDTO;
 import org.springframework.stereotype.Component;
 

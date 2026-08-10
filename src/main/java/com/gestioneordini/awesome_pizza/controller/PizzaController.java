@@ -1,7 +1,6 @@
 package com.gestioneordini.awesome_pizza.controller;
 
-import com.gestioneordini.awesome_pizza.service.PizzaServiceImpl;
-import com.gestioneordini.awesome_pizza.service.dto.OrdineDTO;
+import com.gestioneordini.awesome_pizza.service.PizzaService;
 import com.gestioneordini.awesome_pizza.service.dto.PizzaDTO;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,10 +17,10 @@ import java.util.List;
 @RequestMapping("/api/v1/awesome-pizza")
 public class PizzaController {
 
-    private final PizzaServiceImpl pizzaService;
+    private final PizzaService pizzaService;
 
     @Autowired
-    public PizzaController(PizzaServiceImpl pizzaService) {
+    public PizzaController(PizzaService pizzaService) {
         this.pizzaService = pizzaService;
     }
 

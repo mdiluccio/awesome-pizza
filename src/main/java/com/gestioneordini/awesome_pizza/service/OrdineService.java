@@ -21,7 +21,8 @@ public interface OrdineService {
     OrdineDTO completaOrdine(String codiceOrdine);
     List<OrdineDTO> getOrdini();
     OrdineDTO getOrdiniByCodice(String codice);
-    void setPagamentoEntity(Pagamento pagamento, Ordine ordine, String metodoPagamento);
+    //void setPagamentoEntity(Pagamento pagamento, Ordine ordine, String metodoPagamento);
     BigDecimal calcolaTotaleordine(OrdineDTO ordine, DettaglioOrdineDTO dettaglioOrdine, IngredienteExtraDTO ingredienteExtraDTO);
     //PagamentoDTO creaPagamento(String codiceOrdine, PagamentoDTO dto);
+   // void archivioOrdini();
 }

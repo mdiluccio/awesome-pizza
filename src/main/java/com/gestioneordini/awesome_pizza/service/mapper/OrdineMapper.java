@@ -1,7 +1,8 @@
 package com.gestioneordini.awesome_pizza.service.mapper;
 
 import com.gestioneordini.awesome_pizza.entities.*;
-import com.gestioneordini.awesome_pizza.repository.*;
+import com.gestioneordini.awesome_pizza.repository.ClientiRepository;
+import com.gestioneordini.awesome_pizza.repository.jpa.*;
 import com.gestioneordini.awesome_pizza.service.dto.DettaglioOrdineDTO;
 import com.gestioneordini.awesome_pizza.service.dto.IngredienteExtraDTO;
 import com.gestioneordini.awesome_pizza.service.dto.OrdineDTO;
@@ -13,7 +14,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.gestioneordini.awesome_pizza.service.OrdineServiceImpl.generaCodice;
 
 @Component
 public class OrdineMapper {
@@ -120,7 +120,7 @@ public class OrdineMapper {
 
         for(OrdineDTO ordineDto: ordiniDto ){
             Ordine ordine = new Ordine();
-            ordine.setCodiceOrdine(generaCodice());
+            ordine.setCodiceOrdine(ordineDto.getCodiceOrdine());
             ordine.setDataOrdine(LocalDateTime.now());
 
             Cliente cliente = clientiRepository.findByNome(ordineDto.getCliente());
@@ -185,4 +185,20 @@ public class OrdineMapper {
         ordine.setPizze(ordiniPizza);
         return ordine;
     }
+
+    /*public OrdineArchivio dtoToArchivio(OrdineDTO ordineDTO) {
+        OrdineArchivio archivio = new OrdineArchivio();
+        Ordine ordineEntity = dtoToEntity(ordineDTO);
+
+        archivio.setId(ordineEntity.getId());
+        archivio.setCodiceOrdine(ordineEntity.getCodiceOrdine());
+        archivio.setCliente(ordineEntity.getCliente());
+        archivio.setDataOrdine(ordineEntity.getDataOrdine());
+        archivio.setStatoOrdine(ordineEntity.getStatoOrdine());
+        archivio.setPizze(ordineEntity.getPizze());
+        archivio.setTotale(ordineEntity.getTotale());
+        archivio.setPagamento(ordineEntity.getPagamento());
+
+        return archivio;
+    }*/
 }

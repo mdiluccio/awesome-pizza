@@ -2,31 +2,23 @@ package com.gestioneordini.awesome_pizza.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gestioneordini.awesome_pizza.entities.Ordine;
-import com.gestioneordini.awesome_pizza.repository.OrdiniRepository;
-import com.gestioneordini.awesome_pizza.service.OrdineServiceImpl;
+import com.gestioneordini.awesome_pizza.repository.jpa.OrdiniRepository;
 import com.gestioneordini.awesome_pizza.service.dto.DettaglioOrdineDTO;
 import com.gestioneordini.awesome_pizza.service.dto.OrdineDTO;
-import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.mockito.ArgumentMatchers.startsWith;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -89,13 +81,12 @@ public class OrdiniControllerTest {
     @Test
     @DisplayName("Assicura che l'ordine sia preso in carico")
     void shuoldTakeInCharge() throws Exception {
-        String codice = "UFJNT18026";
         OrdineDTO ordine = new OrdineDTO();
-        ordine.setCodiceOrdine(codice);
+        ordine.setCodiceOrdine("MUGUQ96724");
 
-        mockMvc.perform(put("/api/v1/awesome-pizza/gestisciOrdine/prendiInCarico/" +codice))
+        mockMvc.perform(put("/api/v1/awesome-pizza/gestisciOrdine/prendiInCarico/" +ordine.getCodiceOrdine()))
                 .andExpect(status().isOk())
-                .andExpect(content().string("Ordine " +codice + " preso in carico"));
+                .andExpect(jsonPath("$.message").value("Ordine " +ordine.getCodiceOrdine() + " preso in carico"));
 
     }
 
@@ -109,7 +100,7 @@ public class OrdiniControllerTest {
 
         mockMvc.perform(put("/api/v1/awesome-pizza/gestisciOrdine/completaOrdine/" + codice))
                 .andExpect(status().isOk())
-                .andExpect(content().string("Ordine " + codice + " completato"));
+                .andExpect(jsonPath("$.message").value("Ordine " + codice + " completato"));
     }
 
     @Test
@@ -138,6 +129,20 @@ public class OrdiniControllerTest {
                 .accept(MediaType.APPLICATION_JSON);
 
         mockMvc.perform(requestBuilder).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Assicura che l'ordine sia presente")
+    void shoulOrderExists() throws Exception {
+        String codice = "VTYYY12345";
+        OrdineDTO ordine = new OrdineDTO();
+        ordine.setCodiceOrdine(codice);
+
+        RequestBuilder requestBuilder =  MockMvcRequestBuilders.get("/api/v1/awesome-pizza/ordini/" + codice)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON);
+
+        mockMvc.perform(requestBuilder).andExpect(status().isOk()).andExpect(jsonPath("$.codiceOrdine").value(codice));
     }
 
     @Test
